@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# JavaScript dependencies and generated files
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.log
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
