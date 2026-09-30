@@ -1,0 +1,17 @@
+{
+  "name": "haiku-leaner",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build_site.mjs",
+    "test": "node --test",
+    "check:phrases": "python3 scripts/validate_phrases.py",
+    "check:dataset": "python3 scripts/build_dataset.py --check-only",
+    "verify:dataset": "python3 scripts/build_dataset.py --verify-output",
+    "check:pwa": "python3 scripts/check_pwa_assets.py"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.5"
+  }
+}

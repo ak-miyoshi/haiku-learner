@@ -5,12 +5,14 @@
 node_modules/
 dist/
 build/
+dist/
 coverage/
 .vite/
 *.log
 
 # Python environments and caches
 .venv/
+.venv-*/
 venv/
 __pycache__/
 *.py[cod]
@@ -21,3 +23,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# User corpus and generated assets are retained locally and never committed.
+/public/data/*
+/docs/phrase-sources.md

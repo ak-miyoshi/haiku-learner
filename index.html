@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+    <meta name="theme-color" content="#f4f0e8">
+    <meta name="description" content="二つの句を選びながら、好みの傾向を少しずつ学習する俳句アプリです。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="俳句を選ぶ">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./public/icons/haiku.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./public/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./src/styles.css">
+    <title>俳句を選ぶ</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <p class="app-title">俳句を選ぶ</p>
+        <button id="settings-open" class="quiet-button" type="button" aria-label="設定とデータ管理">設定</button>
+      </header>
+
+      <section class="session" aria-labelledby="prompt-title">
+        <p id="prompt-title" class="prompt">どちらの句が好きですか？</p>
+        <p id="comparison-count" class="comparison-count" aria-live="polite">準備しています</p>
+
+        <div id="choice-area" class="choice-area" aria-busy="true">
+          <button class="poem-card" data-choice="A" type="button" disabled>
+            <span class="choice-mark">A</span>
+            <span class="poem-lines" data-poem="A"></span>
+          </button>
+          <button class="poem-card" data-choice="B" type="button" disabled>
+            <span class="choice-mark">B</span>
+            <span class="poem-lines" data-poem="B"></span>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button id="skip-choice" class="secondary-button" type="button" disabled>どちらも選ばない</button>
+          <button id="rest-button" class="text-button" type="button">休憩</button>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+        <button id="dataset-setup-open" class="secondary-button" type="button">フレーズを登録・追加</button>
+      </section>
+
+      <dialog id="dataset-setup" aria-labelledby="dataset-setup-title">
+        <form method="dialog" class="dialog-header"><h1 id="dataset-setup-title">句データを登録</h1><button class="quiet-button" value="close">閉じる</button></form>
+        <p>JSON配列に上五・中七・下五のフレーズを入力します。季語がちょうど1つの組み合わせを作ります。句データはこの端末だけに保存されます。</p>
+        <p>追加時は現在の一覧を表示します。残したいフレーズを含めて編集し、保存してください。新しい組み合わせでは学習モデルが初期化されます。以前の比較履歴は端末内に残ります。</p>
+        <label for="phrase-json">フレーズJSON</label>
+        <textarea id="phrase-json" rows="9" autocapitalize="off" spellcheck="false" placeholder='[{"id":"id1","position":"upper","text":"入力する句","kigo":[]}]'></textarea>
+        <label for="embedding-file">任意: 埋め込みCSVまたはNPY (生成順に1句1行)</label>
+        <input id="embedding-file" type="file" accept=".csv,.npy,text/csv,application/octet-stream">
+        <p>ファイルを選ばない場合、Transformers.jsとRuriモデルを取得し、この端末で句の埋め込みを生成します。初回はネット接続が必要です。</p>
+        <button id="dataset-save" class="secondary-button" type="button">保存 / 埋め込み生成</button>
+        <p id="dataset-progress" class="message" role="status" aria-live="polite"></p>
+      </dialog>
+
+      <dialog id="settings-dialog" aria-labelledby="settings-title">
+        <form method="dialog" class="dialog-header">
+          <h1 id="settings-title">設定とデータ</h1>
+          <button class="quiet-button" value="close" aria-label="閉じる">閉じる</button>
+        </form>
+        <dl class="status-list">
+          <div><dt>比較回数</dt><dd id="admin-count">—</dd></div>
+          <div><dt>データセット</dt><dd id="admin-dataset">—</dd></div>
+          <div><dt>埋め込み</dt><dd id="admin-embedding">—</dd></div>
+          <div><dt>最終保存</dt><dd id="admin-saved">—</dd></div>
+          <div><dt>最終書き出し操作</dt><dd id="admin-backup">—</dd></div>
+          <div><dt>オフライン</dt><dd id="admin-offline">確認中</dd></div>
+        </dl>
+        <div class="admin-actions">
+          <button id="export-backup" class="secondary-button" type="button">バックアップを書き出す</button>
+          <button id="import-backup-button" class="secondary-button" type="button">バックアップを読み込む</button>
+          <input id="import-backup" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p id="admin-message" class="message" role="status" aria-live="polite"></p>
+        <p class="privacy-note">比較履歴と学習データはこの端末内に保存されます。</p>
+      </dialog>
+
+      <dialog id="rest-dialog" aria-labelledby="rest-title">
+        <form method="dialog" class="dialog-header">
+          <h1 id="rest-title">ひと休み</h1>
+          <button class="quiet-button" value="close">戻る</button>
+        </form>
+        <p>続けたくなったら、いつでも再開できます。</p>
+      </dialog>
+    </main>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
