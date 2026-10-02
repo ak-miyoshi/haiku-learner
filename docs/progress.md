@@ -27,3 +27,6 @@ Transformers.js 3.7.2をCDNから読み込み、`sirasagi62/ruri-v3-30m-ONNX` �
 - iPad第9世代での速度、PWA初回モデル取得、モデルキャッシュによるオフライン再開、CSV/NPY選択、バックアップ復元、VoiceOverを未確認。
 - 初回推論時にはjsDelivrとHugging Faceへの接続が必要。iPadからのモデル取得と推論完了は未確認。
 - 2026-10-03、修正先の固定revisionで `tokenizer.json` と `model_quantized.onnx` がHTTP 200を返すことを確認。iPadでの推論完了は未確認。
+- 2026-10-03、利用者からiPadで句の選択ができたとの報告あり。その後の再起動で `Response served by service worker has redirections` が発生。Service Workerの起動用キャッシュを `index.html` から正規URLの `./` に統一し、リダイレクト済み応答を本文・ヘッダーを保って再構成する修正を実施。
+- 再起動修正のService Worker・公開ビルドテスト9件が成功。リダイレクト履歴付きキャッシュ、キャッシュがない場合のネットワーク取得、繰り返しのオフライン起動、旧キャッシュ削除を確認。iPad実機での修正版の再起動は未確認。
+- 再起動修正後の `npm run build` と `npm run check:pwa` が成功。`npm test` は32件中20件成功、今回未変更のアプリ・データ読込・保存関連で既存の12件が失敗しており、全体テストの成功は未達。

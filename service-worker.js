@@ -1,8 +1,18 @@
-const CACHE_NAME = "haiku-leaner-shell-v4";
-const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./src/app.js", "./src/assets.js",
+const CACHE_NAME = "haiku-leaner-shell-v5";
+// Cloudflare Pages redirects index.html to ./; cache the canonical launch URL.
+const SHELL_FILES = ["./", "./manifest.webmanifest", "./src/app.js", "./src/assets.js",
   "./src/db.js", "./src/generator.js", "./src/preference-model.js", "./src/inference.js", "./src/user-dataset.js", "./src/styles.css",
   "./public/icons/icon-192.png", "./public/icons/icon-512.png", "./public/icons/apple-touch-icon.png", "./public/icons/haiku.svg"];
 function assetUrl(path) { return new URL(path, self.registration.scope); }
+async function navigationResponse(response) {
+  if (!response.redirected) return response;
+  // WebKit rejects followed redirects returned to a navigation request.
+  return new Response(await response.arrayBuffer(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
 async function ready() {
   if (!(await caches.keys()).includes(CACHE_NAME)) return false;
   const cache = await caches.open(CACHE_NAME);
@@ -32,7 +42,10 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (new URL(request.url).origin !== self.location.origin || request.method !== "GET") return;
   if (request.mode === "navigate") {
-    event.respondWith(caches.open(CACHE_NAME).then(async (cache) => (await cache.match(assetUrl("./index.html")) ?? fetch(request).catch(() => Response.error()))));
+    event.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
+      const response = await cache.match(assetUrl("./")) ?? await fetch(request).catch(() => Response.error());
+      return navigationResponse(response);
+    }));
     return;
   }
   event.respondWith(caches.open(CACHE_NAME).then(async (cache) => (await cache.match(request)) ?? fetch(request)));
