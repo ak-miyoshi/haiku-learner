@@ -16,7 +16,7 @@
 
 - CSV: 句の生成順に1句1行、各列は有限な浮動小数点数。見出しなし。
 - NPY: 2次元 little-endian float32 配列。行数は有効句数と一致。
-- ファイルを指定しない: Transformers.jsと `onnx-community/ruri-v3-30m-ONNX` を取得し、WebAssemblyで端末内推論する。初回のライブラリ・モデル取得にはネット接続が必要。句本文はモデル推論のため端末外へ送らない。ONNX量子化重みは約37 MBで、トークナイザー等のファイルと実行ライブラリが追加される。モデルは固定コミット `1b41a27f31213fc55a9c4653c067770e39406408` を指定する。モデル取得後のオフライン再利用はブラウザーキャッシュに依存し、iPad実機では未確認。[Transformers.jsのrevision指定](https://huggingface.co/docs/transformers.js/pipelines)、[モデルのファイル一覧](https://huggingface.co/onnx-community/ruri-v3-30m-ONNX/commit/1b41a27f31213fc55a9c4653c067770e39406408)。
+- ファイルを指定しない: Transformers.jsと `sirasagi62/ruri-v3-30m-ONNX` を取得し、WebAssemblyで端末内推論する。初回のライブラリ・モデル取得にはネット接続が必要。句本文はモデル推論のため端末外へ送らない。ONNX量子化重みは約37 MBで、トークナイザー等のファイルと実行ライブラリが追加される。モデルは固定コミット `cdf9391f1ff2198daa8f63f7ccf97d7b3e7415a0` を指定する。モデル取得後のオフライン再利用はブラウザーキャッシュに依存し、iPad実機では未確認。[Transformers.jsのrevision指定](https://huggingface.co/docs/transformers.js/pipelines)、[モデルのファイル一覧](https://huggingface.co/sirasagi62/ruri-v3-30m-ONNX/tree/cdf9391f1ff2198daa8f63f7ccf97d7b3e7415a0)。
 
 各ベクトルは有限値かつL2正規化済みであることを確認する。比較中に埋め込みモデルが混ざらないよう、フレーズ集合と埋め込み識別子からデータセットIDを作り、モデル/履歴に保存する。PyTorch `.pt` はブラウザーで安全に解析できず、任意コード実行リスクもあるため非対応。
 

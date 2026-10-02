@@ -1,6 +1,6 @@
 # 移行作業の進捗
 
-最終更新: 2026-10-01。実機の確認をしていない項目は未確認とする。
+最終更新: 2026-10-03。実機の確認をしていない項目は未確認とする。
 
 ## 4段階の状況
 
@@ -17,7 +17,7 @@
 
 ## 推論の識別と転送量
 
-Transformers.js 3.7.2をCDNから読み込み、`onnx-community/ruri-v3-30m-ONNX` のrevision `1b41a27f31213fc55a9c4653c067770e39406408` を指定する。ONNX量子化重みは約37 MB。トークナイザー等のモデル資産と実行ライブラリは別途転送される。モデル・ライブラリ取得にネット接続が必要だが、入力句はモデル推論のため外部へ送信しない。モデルrevisionは固定し、incremental embeddingで他revisionのベクトルを混ぜない。
+Transformers.js 3.7.2をCDNから読み込み、`sirasagi62/ruri-v3-30m-ONNX` のrevision `cdf9391f1ff2198daa8f63f7ccf97d7b3e7415a0` を指定する。元の参照先 `onnx-community/ruri-v3-30m-ONNX` には `tokenizer.json` がなく、初回推論で取得エラーになったため、トークナイザーと量子化ONNX重みの両方がある配布先へ変更した。ONNX量子化重みは約37 MB。トークナイザー等のモデル資産と実行ライブラリは別途転送される。モデル・ライブラリ取得にネット接続が必要だが、入力句はモデル推論のため外部へ送信しない。モデルrevisionは固定し、incremental embeddingで他revisionのベクトルを混ぜない。
 
 ## 実施状況
 
@@ -25,4 +25,5 @@ Transformers.js 3.7.2をCDNから読み込み、`onnx-community/ruri-v3-30m-ONNX
 - ユーザーが承認ダイアログ中断したパッケージ取得は実施していない。Transformers.jsは実行時CDN importにしたため、配布物へのライブラリ同梱はなし。
 - 2026-10-01のデータ削除後、`npm run build`、`npm run check:pwa`、データ処理と公開ビルドの限定テストは成功。ブラウザーでの動作確認は別途必要。
 - iPad第9世代での速度、PWA初回モデル取得、モデルキャッシュによるオフライン再開、CSV/NPY選択、バックアップ復元、VoiceOverを未確認。
-- 初回推論時にはjsDelivrとHugging Faceへの接続が必要。これらへのネットワーク取得承認・実行は未実施。
+- 初回推論時にはjsDelivrとHugging Faceへの接続が必要。iPadからのモデル取得と推論完了は未確認。
+- 2026-10-03、修正先の固定revisionで `tokenizer.json` と `model_quantized.onnx` がHTTP 200を返すことを確認。iPadでの推論完了は未確認。

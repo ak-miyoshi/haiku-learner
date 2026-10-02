@@ -1,8 +1,9 @@
 // The model and library are fetched only after the user explicitly starts local
 // embedding generation. Text is passed to a local WASM model in the browser.
 const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/+esm";
-export const DEFAULT_EMBEDDING_MODEL = "onnx-community/ruri-v3-30m-ONNX";
-export const MODEL_REVISION = "1b41a27f31213fc55a9c4653c067770e39406408";
+// This revision includes both tokenizer.json and the quantized ONNX weights.
+export const DEFAULT_EMBEDDING_MODEL = "sirasagi62/ruri-v3-30m-ONNX";
+export const MODEL_REVISION = "cdf9391f1ff2198daa8f63f7ccf97d7b3e7415a0";
 
 export async function createLocalEmbedder({ model = DEFAULT_EMBEDDING_MODEL, progress = () => {} } = {}) {
   const { env, pipeline } = await import(/* @vite-ignore */ TRANSFORMERS_URL);
