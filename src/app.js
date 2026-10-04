@@ -14,6 +14,7 @@ import {
 import { createPair } from "./generator.js";
 import { score } from "./preference-model.js";
 import { prepareUserDataset, validatePortableDataset } from "./user-dataset.js";
+import { formatPhraseCsv, parsePhraseInput } from "./phrase-input.js";
 
 const elements = {
   choiceArea: document.querySelector("#choice-area"),
@@ -28,7 +29,7 @@ const elements = {
   settingsOpen: document.querySelector("#settings-open"),
   datasetSetupOpen: document.querySelector("#dataset-setup-open"),
   datasetSetup: document.querySelector("#dataset-setup"),
-  phraseJson: document.querySelector("#phrase-json"),
+  phraseCsv: document.querySelector("#phrase-csv"),
   embeddingFile: document.querySelector("#embedding-file"),
   datasetSave: document.querySelector("#dataset-save"),
   datasetProgress: document.querySelector("#dataset-progress"),
@@ -46,7 +47,8 @@ const elements = {
   },
 };
 
-const state = { database: null, dataset: null, model: null, settings: null, preferences: [], session: null, currentPair: null, busy: false };
+const state = { database: null, dataset: null, model: null, settings: null, preferences: [], session: null, currentPair: null, busy: false,
+  phraseDraftPhrases: [], phraseDraftRestored: false, phraseDraftEdited: false };
 const MAX_BACKUP_BYTES = 250 * 1024 * 1024;
 
 function showError(error) {
@@ -221,14 +223,20 @@ function applyLoadedState(loaded) {
 }
 
 async function restorePhraseDraft() {
-  if (elements.phraseJson.value || !state.database) return;
+  if (state.phraseDraftRestored || !state.database) return;
+  state.phraseDraftRestored = true;
   const pending = await new Promise((resolve, reject) => {
     const request = state.database.transaction(["customDataset"], "readonly").objectStore("customDataset").get("pendingEmbedding");
     request.onsuccess = () => resolve(request.result?.value ?? null);
     request.onerror = () => reject(request.error);
   }).catch(() => null);
   const phrases = pending?.phrases ?? state.dataset?.phrases;
-  if (phrases) elements.phraseJson.value = JSON.stringify(phrases, null, 2);
+  if (phrases) {
+    state.phraseDraftPhrases = phrases;
+    // Older JSON drafts can contain multiline text; keep them editable as JSON.
+    if (!state.phraseDraftEdited) elements.phraseCsv.value = phrases.some((phrase) => /[\r\n]/.test(phrase.text))
+      ? JSON.stringify(phrases, null, 2) : formatPhraseCsv(phrases);
+  }
 }
 
 async function start() {
@@ -266,17 +274,24 @@ async function start() {
     }
   } catch (error) {
     elements.choiceArea.setAttribute("aria-busy", "false");
-    elements.counter.textContent = "起動できません";
-    showError(error);
     if (state.database && /句データがありません/.test(error.message)) {
+      elements.counter.textContent = "フレーズを登録して始めましょう";
+      elements.message.textContent = "";
+      elements.message.classList.remove("error-message");
       await restorePhraseDraft();
       elements.datasetSetup.showModal();
-      elements.datasetProgress.textContent = "初回はフレーズデータを登録してください。";
+      elements.datasetProgress.textContent = state.phraseDraftPhrases.length
+        ? "前回の入力を復元しました。「保存 / 埋め込み生成」で再開できます。"
+        : "サンプルのまま試す場合は「保存 / 埋め込み生成」を押してください。";
+    } else {
+      elements.counter.textContent = "起動できません";
+      showError(error);
     }
   }
 }
 
 elements.cards.forEach((card) => card.addEventListener("click", () => answer(card.dataset.choice)));
+elements.phraseCsv.addEventListener("input", () => { state.phraseDraftEdited = true; });
 elements.datasetSetupOpen.addEventListener("click", async () => {
   await restorePhraseDraft();
   elements.datasetSetup.showModal();
@@ -285,7 +300,7 @@ elements.datasetSave.addEventListener("click", async () => {
   if (!state.database) return;
   elements.datasetSave.disabled = true;
   try {
-    const phrases = JSON.parse(elements.phraseJson.value);
+    const phrases = parsePhraseInput(elements.phraseCsv.value, state.phraseDraftPhrases);
     const embeddingFile = elements.embeddingFile.files?.[0] ?? null;
     if (state.dataset && !window.confirm("入力したフレーズで現在のデータを置き換えます。過去の比較履歴は端末に残り、新しいデータでは学習を最初から始めます。続けますか？")) return;
     await prepareUserDataset({ database: state.database, phrases, embeddingFile, onProgress: (progress) => {

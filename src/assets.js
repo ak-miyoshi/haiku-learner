@@ -1,3 +1,5 @@
+import { getKigoCount } from "./phrase-input.js";
+
 const DATA_BASE = new URL("../public/data/", import.meta.url);
 const DEMO_DIMENSION = 32;
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -123,7 +125,8 @@ function validateVectors(index, vectors, metadata) {
   for (let row = 0; row < index.length; row += 1) {
     if (typeof index[row].id !== "string" || ids.has(index[row].id)) throw new Error("句IDが空または重複しています");
     ids.add(index[row].id);
-    if (!Array.isArray(index[row].lines) || index[row].lines.length !== 3 || !Array.isArray(index[row].kigo) || index[row].kigo.length !== 1) {
+    if (!Array.isArray(index[row].lines) || index[row].lines.length !== 3 || !Array.isArray(index[row].kigo)
+        || getKigoCount(index[row]) !== 1 || index[row].kigo.length > 1) {
       throw new Error(`句の行または季語数が不正です: row ${row}`);
     }
     if (index[row].embeddingIndex !== row) throw new Error("句IDと埋め込み行の対応が不正です");

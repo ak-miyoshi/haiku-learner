@@ -1,24 +1,30 @@
 import { createLocalEmbedder, DEFAULT_EMBEDDING_MODEL, MODEL_REVISION } from "./inference.js";
+import { getKigoCount } from "./phrase-input.js";
 
 function combinations(phrases) {
-  if (!Array.isArray(phrases) || phrases.length < 3 || phrases.length > 500) throw new Error("フレーズJSONは配列で、3〜500件にしてください");
+  if (!Array.isArray(phrases) || phrases.length < 3 || phrases.length > 500) throw new Error("フレーズは3〜500件にしてください");
   const groups = { upper: [], middle: [], lower: [] };
   const ids = new Set();
   for (const phrase of phrases) {
     if (!phrase || !["upper", "middle", "lower"].includes(phrase.position) || typeof phrase.text !== "string" || !phrase.text.trim()
-      || typeof phrase.id !== "string" || !phrase.id || ids.has(phrase.id) || !Array.isArray(phrase.kigo)) throw new Error("各フレーズに一意なid、position、text、kigo配列が必要です");
+      || typeof phrase.id !== "string" || !phrase.id || ids.has(phrase.id)) throw new Error("フレーズの位置・本文・IDを確認してください");
     ids.add(phrase.id);
-    for (const item of phrase.kigo) if (!item || typeof item.term !== "string" || !["春", "夏", "秋", "冬", "新年"].includes(item.season)) throw new Error("季語にはtermと既定の季節名が必要です");
+    if (phrase.kigoCount === undefined) {
+      if (!Array.isArray(phrase.kigo)) throw new Error("フレーズには季語の数が必要です");
+    } else if (!Number.isSafeInteger(phrase.kigoCount) || phrase.kigoCount < 0
+        || (phrase.kigo !== undefined && (!Array.isArray(phrase.kigo) || phrase.kigo.length > phrase.kigoCount))) throw new Error("季語の数は0以上の整数にしてください");
+    for (const item of phrase.kigo ?? []) if (!item || typeof item.term !== "string" || !["春", "夏", "秋", "冬", "新年"].includes(item.season)) throw new Error("季語にはtermと既定の季節名が必要です");
     groups[phrase.position].push(phrase);
   }
   if (Object.values(groups).some((group) => !group.length)) throw new Error("上五・中七・下五をそれぞれ1件以上入力してください");
   const rows = [];
   for (const upper of groups.upper) for (const middle of groups.middle) for (const lower of groups.lower) {
-    const kigo = [...upper.kigo, ...middle.kigo];
-    kigo.push(...lower.kigo);
-    if (kigo.length !== 1) continue;
+    if (getKigoCount(upper) + getKigoCount(middle) + getKigoCount(lower) !== 1) continue;
+    const kigo = [...(upper.kigo ?? []), ...(middle.kigo ?? []), ...(lower.kigo ?? [])];
     const lines = [upper.text.trim(), middle.text.trim(), lower.text.trim()];
-    rows.push({ id: `${upper.id}|${middle.id}|${lower.id}`, lines, kigo, embeddingIndex: rows.length });
+    const row = { id: `${upper.id}|${middle.id}|${lower.id}`, lines, kigo, embeddingIndex: rows.length };
+    if ([upper, middle, lower].some((phrase) => phrase.kigoCount !== undefined)) row.kigoCount = 1;
+    rows.push(row);
     if (rows.length > 100_000) throw new Error("有効句が10万件を超えます。フレーズ数を減らしてください");
   }
   if (rows.length < 2) throw new Error("季語がちょうど1つの句の組み合わせが2件以上必要です");
@@ -110,7 +116,7 @@ export async function validatePortableDataset(dataset) {
   for (let row = 0; row < dataset.index.length; row += 1) {
     const item = dataset.index[row];
     if (item.embeddingIndex !== row || typeof item.id !== "string" || !Array.isArray(item.lines) || item.lines.length !== 3
-        || !Array.isArray(item.kigo) || item.kigo.length !== 1) throw new Error("バックアップ内の句索引が不正です");
+        || !Array.isArray(item.kigo) || getKigoCount(item) !== 1 || item.kigo.length > 1) throw new Error("バックアップ内の句索引が不正です");
     let norm = 0;
     for (let col = 0; col < dataset.metadata.dimensions; col += 1) {
       const value = vectors[row * dataset.metadata.dimensions + col];

@@ -46,10 +46,17 @@
 
       <dialog id="dataset-setup" aria-labelledby="dataset-setup-title">
         <form method="dialog" class="dialog-header"><h1 id="dataset-setup-title">句データを登録</h1><button class="quiet-button" value="close">閉じる</button></form>
-        <p>JSON配列に上五・中七・下五のフレーズを入力します。季語がちょうど1つの組み合わせを作ります。句データはこの端末だけに保存されます。</p>
+        <p>1行に「位置,フレーズ,季語の数」をカンマで区切って入力します。位置は上・中・下、季語の数は0（なし）・1（あり）などの整数です。IDの入力は不要です。</p>
+        <p id="phrase-csv-help">最初は下のサンプルをそのまま保存して試せます。季語がちょうど1つの組み合わせを作ります。登録した句データはこの端末だけに保存されます。</p>
         <p>追加時は現在の一覧を表示します。残したいフレーズを含めて編集し、保存してください。新しい組み合わせでは学習モデルが初期化されます。以前の比較履歴は端末内に残ります。</p>
-        <label for="phrase-json">フレーズJSON</label>
-        <textarea id="phrase-json" rows="9" autocapitalize="off" spellcheck="false" placeholder='[{"id":"id1","position":"upper","text":"入力する句","kigo":[]}]'></textarea>
+        <label for="phrase-csv">フレーズ（CSV・見出し行なし）</label>
+        <textarea id="phrase-csv" rows="9" autocapitalize="off" spellcheck="false" aria-describedby="phrase-csv-help" placeholder="上,フレーズ,0&#10;中,フレーズ,1&#10;下,フレーズ,0">上,夜の窓,0
+上,風の後,0
+中,名前を忘れ,0
+中,釜揚げうどん,1
+中,時計を見ない,0
+下,春の月,1
+下,水を飲む,0</textarea>
         <label for="embedding-file">任意: 埋め込みCSVまたはNPY (生成順に1句1行)</label>
         <input id="embedding-file" type="file" accept=".csv,.npy,text/csv,application/octet-stream">
         <p>ファイルを選ばない場合、Transformers.jsとRuriモデルを取得し、この端末で句の埋め込みを生成します。初回はネット接続が必要です。</p>

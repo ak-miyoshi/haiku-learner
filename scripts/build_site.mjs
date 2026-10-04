@@ -19,6 +19,7 @@ export const releaseFiles = [
   "src/assets.js",
   "src/inference.js",
   "src/user-dataset.js",
+  "src/phrase-input.js",
   "src/db.js",
   "src/generator.js",
   "src/preference-model.js",

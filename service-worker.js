@@ -1,7 +1,7 @@
-const CACHE_NAME = "haiku-leaner-shell-v5";
+const CACHE_NAME = "haiku-leaner-shell-v6";
 // Cloudflare Pages redirects index.html to ./; cache the canonical launch URL.
 const SHELL_FILES = ["./", "./manifest.webmanifest", "./src/app.js", "./src/assets.js",
-  "./src/db.js", "./src/generator.js", "./src/preference-model.js", "./src/inference.js", "./src/user-dataset.js", "./src/styles.css",
+  "./src/db.js", "./src/generator.js", "./src/preference-model.js", "./src/inference.js", "./src/user-dataset.js", "./src/phrase-input.js", "./src/styles.css",
   "./public/icons/icon-192.png", "./public/icons/icon-512.png", "./public/icons/apple-touch-icon.png", "./public/icons/haiku.svg"];
 function assetUrl(path) { return new URL(path, self.registration.scope); }
 async function navigationResponse(response) {
