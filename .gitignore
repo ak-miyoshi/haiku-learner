@@ -26,4 +26,6 @@ __pycache__/
 
 # User corpus and generated assets are retained locally and never committed.
 /public/data/*
-/docs/phrase-sources.md
+
+# Local documentation
+/docs/
